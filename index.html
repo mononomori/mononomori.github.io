@@ -77,6 +77,12 @@ body.idle .conn { opacity: 0; }
 
 /* === MAIN === */
 main { margin-left: var(--side); padding: 40px 48px 60vh; max-width: 1180px; position: relative; z-index: 1; }
+/* Bottom of the page: the phrase streams across in bands, more and more of them (added by the script) */
+.warn { position: absolute; left: 0; right: 0; bottom: 0; height: 58vh; overflow: hidden; pointer-events: none; contain: strict; }
+/* All bands are drawn on one canvas by the script */
+.warn canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The empty space at the bottom of the page; reaching it sets the rain and HUD off (script) */
+.abyss { position: absolute; left: 0; right: 0; bottom: 0; height: 58vh; pointer-events: none; }
 section { margin-bottom: 72px; scroll-margin-top: 24px; }
 h2 .ht { background: var(--plate); padding: 3px 8px; }
 h2 { font-size: 13px; letter-spacing: 4px; opacity: .8; margin-bottom: 14px; display: flex; gap: 12px; align-items: center; }
@@ -98,35 +104,6 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 .who .quick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .who .quick a { font-size: 12px; letter-spacing: 2px; text-decoration: none; padding: 3px 10px; border: 1px solid #e4c9af66; background: var(--plate); }
 .who .quick a:hover { border-color: var(--cream); text-shadow: 0 0 10px var(--cream); }
-/* Music: buttons on the left, then the original NOW PLAYING line; YouTube plays hidden off-screen */
-.player { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
-.player .ctl { display: inline-flex; align-items: center; gap: 4px; }
-/* Everything in the body-text cream except the song title and artist, which are rose */
-.player .lbl { font-size: 13px; letter-spacing: 2px; color: var(--cream); white-space: nowrap; }
-.player button { min-width: 24px; height: 24px; padding: 0 4px; font: inherit; font-size: 12px; color: var(--cream); background: none;
-  border: none; cursor: pointer; text-shadow: inherit; }
-.player button:hover { text-shadow: 0 0 10px var(--cream); }
-.player .mute { margin-left: 6px; }
-.player .mute.off { text-shadow: 0 0 10px var(--cream); }
-.player .vol { width: 70px; height: 12px; appearance: none; background: transparent; accent-color: var(--cream); cursor: pointer; }
-.player .vol::-webkit-slider-runnable-track { height: 3px; background: #e4c9af55; border: none; }
-.player .vol::-webkit-slider-thumb { appearance: none; width: 7px; height: 12px; margin-top: -4.5px; background: var(--cream); border: none; }
-.player .vol::-moz-range-track { height: 3px; background: #e4c9af55; border: none; }
-.player .vol::-moz-range-thumb { width: 7px; height: 12px; background: var(--cream); border: none; border-radius: 0; }
-.player .vol::-moz-range-progress { height: 3px; background: var(--cream); }
-/* The slider and bars aren't text, so give them the same colour fringe the page's text-shadow puts on text */
-.player .vol, .player .eq { filter: drop-shadow(1.5px 0 1px rgba(0,30,255,.5)) drop-shadow(-1.5px 0 1px rgba(255,0,80,.3)) drop-shadow(0 0 3px rgba(228,201,175,.8)); }
-#yt-host { position: fixed; left: -10000px; top: 0; width: 200px; height: 200px; pointer-events: none; }
-/* Now playing: little equalizer bars, then the song */
-.who .np { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: 2px; text-decoration: none; color: var(--rose); }
-.who .np:hover { text-shadow: 0 0 10px var(--rose); }
-.who .np span { color: var(--rose); }
-.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-.eq b { width: 3px; height: 100%; background: var(--cream); animation: eq 1s ease-in-out infinite; }
-.eq b:nth-child(2) { animation-delay: -.4s; }
-.eq b:nth-child(3) { animation-delay: -.7s; }
-@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
-.eq b { transform-origin: bottom; }
 
 .panel { border: 1px solid #e4c9af66; background: var(--glass); padding: 18px 20px; position: relative; transition: border-color .5s, box-shadow .5s; }
 .panel + .panel { margin-top: 16px; }
@@ -227,11 +204,13 @@ footer { background: var(--plate); padding: 4px 8px; width: fit-content; font-si
   main { padding: 80px 22px 60vh; }
   .who, .bug, .shot, .boot { grid-template-columns: 1fr; }
   .card { flex-direction: column; }
-  .card .img { width: 100%; height: 180px; border-right: none; border-bottom: 1px solid #e4c9af66; }
+  .card .img { width: 100%; min-height: 0; border-right: none; border-bottom: 1px solid #e4c9af66; }
+  /* Stacked above the text, each image shows whole at its own proportions (never cropped), up to 320px tall */
+  .card .img img { display: block; height: auto; max-height: 320px; object-fit: contain; }
   #bghud { display: none; }
   .sc-label { transform: translate(calc(100vw - 16px), -50%); }
 }
-@media (prefers-reduced-motion: reduce) { .caret, #bghud .won, .eq b { animation: none; } .lk, .sc-label, .conn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .caret, #bghud .won { animation: none; } .lk, .sc-label, .conn { transition: none; } }
 </style>
 </head>
 <body>
@@ -251,12 +230,10 @@ footer { background: var(--plate); padding: 4px 8px; width: fit-content; font-si
 
 <main id="main"></main>
 <dialog id="viewer"><img alt=""><p></p></dialog>
-<div id="yt-host" aria-hidden="true"><div id="yt"></div></div>
 
 
 
 <script src="content.js"></script>
-<script src="now-playing.js"></script>
 <script>
 const P = window.PORTFOLIO;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -330,9 +307,6 @@ const shot = p => `
       <dl class="body">${p.details.map(([k, v]) => `<dt>${esc(k.toUpperCase())}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
   </div>`;
 
-const NP = window.NOW_PLAYING;   // top song of the playlist, from now-playing.js (tools/now-playing.mjs)
-const npLine = (href, title, artist) =>
-  `<a class="np" href="${href}"><i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span>${esc(title)}</span> / ${esc(artist)}</a>`;
 const sections = [
   { id: "profile", label: "PROFILE", desc: "behind the screen...", count: null, html: `
     <div class="who scan" data-name="PROFILE">
@@ -340,13 +314,7 @@ const sections = [
       <div class="readout"><h1 class="title">${esc(P.name.toUpperCase())}</h1>
         <div class="tag">${esc(P.tagline.toUpperCase())}</div>
         <p class="body">${esc(P.blurb)}</p>
-        <div class="quick">${P.quick.map(q => `<a href="${q.href}">&gt; ${esc(q.label.toUpperCase())}</a>`).join("")}</div>
-        <div class="player">
-          <span class="lbl">WHAT I'M LISTENING TO ▸</span>
-          <span class="ctl"><button data-a="prev" aria-label="Previous song">|◀&#xFE0E;</button><button data-a="toggle" class="pp" aria-label="Play or pause">▶&#xFE0E;</button><button data-a="next" aria-label="Next song">▶&#xFE0E;|</button>
-          <button data-a="mute" class="mute" aria-label="Mute">VOL</button><input class="vol" type="range" min="0" max="100" value="60" aria-label="Volume"></span>
-          ${npLine(NP?.href ?? `https://music.youtube.com/playlist?list=${P.playlist}`, NP?.title ?? "my playlist", NP?.artist ?? "")}
-        </div></div>
+        <div class="quick">${P.quick.map(q => `<a href="${q.href}">&gt; ${esc(q.label.toUpperCase())}</a>`).join("")}</div></div>
     </div>` },
   { id: "games", label: "GAMES", desc: "building worlds...", count: `${P.games.length} entries`, html: `<div class="cards">${P.games.map(g =>
     card(g, [g.role, g.engine, g.event], g.href)).join("")}</div>` },
@@ -535,6 +503,7 @@ const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 let hudQueued = false;
 function drawHud() {
   hudQueued = false;
+  if (hud.panic) return hudPanic();
   setText(H.xy, `X ${pad(hud.x)} Y ${pad(hud.y)}`);
   setText(H.sec, hud.section);
   setText(H.win, `${win()} ${V.dpr.toUpperCase()}`);
@@ -632,48 +601,115 @@ function update() {
     hud.section = "PROFILE"; queueHud();
   }
 }
-// ---------- Music player: YouTube's IFrame API, loaded only when someone first presses play; plays hidden off-screen ----------
-const player = document.querySelector(".player");
-let yt = null, ytReady = null;
-const loadPlayer = () => ytReady ??= new Promise(resolve => {
-  window.onYouTubeIframeAPIReady = () => {
-    yt = new YT.Player("yt", {
-      width: 356, height: 200, host: "https://www.youtube-nocookie.com",
-      playerVars: { listType: "playlist", list: P.playlist, index: 0, playsinline: 1, rel: 0 },
-      events: { onReady: () => { setVolume(); resolve(yt); }, onStateChange: showTrack },
-    });
-  };
-  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s);
-});
-function showTrack() {
-  const playing = yt.getPlayerState() === YT.PlayerState.PLAYING, d = yt.getVideoData();
-  player.classList.toggle("playing", playing);
-  player.querySelector(".pp").textContent = playing ? "❚❚" : "▶︎";
-  if (d?.title) player.querySelector(".np").outerHTML =
-    npLine(`https://music.youtube.com/watch?v=${d.video_id}&list=${P.playlist}`, d.title, d.author.replace(/ - Topic$/, ""));
+// ---------- Bottom of the page: the phrase streams across in more and more bands once you get there ----------
+const WARN = "WHAT IS H A P  P   E    N   I    N     G        T       O             M         E           ?         ! ";
+main.insertAdjacentHTML("beforeend", `<div class="warn" id="warn" aria-hidden="true"></div>`);
+const warn = $("warn");
+const rand = (a, b) => a + Math.random() * (b - a);
+// Each band crosses once, at 25-60 px/s whatever its size, from just past one edge to just past the
+// other, and is dropped once it's off. All bands are drawn on one canvas from text images rendered
+// once per size, so many bands cost about the same as a few.
+const wcv = document.createElement("canvas"), wx = wcv.getContext("2d");
+warn.append(wcv);
+const bands = [], warnImg = new Map();
+let wdpr = 1, ww = 0, wh = 0, warnOn = false, warnLast = 0;
+function warnSize() {
+  wdpr = 1; ww = warn.clientWidth; wh = warn.clientHeight;   // standard resolution, stretched on 2x screens: a quarter of the pixels to paint
+  wcv.width = Math.round(ww * wdpr); wcv.height = Math.round(wh * wdpr);
+  drawBands();
 }
-// Volume works before the player loads too; it's applied once YouTube is ready.
-const vol = player.querySelector(".vol"), muteBtn = player.querySelector(".mute");
-let muted = false;
-function setVolume() {
-  const off = muted || +vol.value === 0;
-  muteBtn.textContent = off ? "MUTE" : "VOL";
-  muteBtn.classList.toggle("off", off);
-  if (!yt?.setVolume) return;
-  yt.setVolume(+vol.value);
-  muted ? yt.mute() : yt.unMute();
+// The phrase at one size, with the page's text shadows (blue and red fringes, glow), rendered once.
+function phrase(size) {
+  const key = size + "@" + wdpr;
+  if (warnImg.has(key)) return warnImg.get(key);
+  const step = size * .6 + 3, pad = 6, w = WARN.length * step, h = size;
+  const c = document.createElement("canvas");
+  c.width = Math.ceil((w + 2 * pad) * wdpr); c.height = Math.ceil((h + 2 * pad) * wdpr);
+  const x = c.getContext("2d");
+  x.scale(wdpr, wdpr); x.font = `${size}px "Share Tech Mono", monospace`; x.textBaseline = "middle"; x.fillStyle = "#e4c9af";
+  for (const [color, dx, blur] of [["rgba(0,30,255,.5)", 1.5, 1], ["rgba(255,0,80,.3)", -1.5, 1], ["#e4c9af", 0, 3]]) {
+    x.shadowColor = color; x.shadowOffsetX = dx * wdpr; x.shadowBlur = blur * wdpr;   // shadows ignore the scale
+    for (let i = 0; i < WARN.length; i++) if (WARN[i] !== " ") x.fillText(WARN[i], pad + i * step, pad + h / 2);
+  }
+  const img = { c, w, h, pad };
+  warnImg.set(key, img);
+  return img;
 }
-vol.addEventListener("input", () => { muted = false; setVolume(); });
-player.addEventListener("click", async e => {
-  const a = e.target.closest("button")?.dataset.a;
-  if (!a) return;
-  if (a === "mute") { muted = !muted; setVolume(); return; }
-  const p = await loadPlayer();
-  if (a === "prev") p.previousVideo();
-  else if (a === "next") p.nextVideo();
-  else if (p.getPlayerState() === YT.PlayerState.PLAYING) p.pauseVideo();
-  else p.playVideo();
-});
+document.fonts.ready.then(() => warnImg.clear());   // never keep images rendered in a fallback font
+function addBand() {
+  const img = phrase(18 + (Math.random() * 7 | 0) * 7);   // 18-60px in 7px steps, so images are shared
+  const r = Math.hypot(ww, wh) / 2 + 40;                   // start/end distance: just past any edge, at any angle
+  bands.push({ img, r, y: rand(.05, .95), a: rand(-70, 70) * Math.PI / 180, o: rand(.25, .9),
+    dur: (2 * r + img.w) / rand(25, 60) * 1000, e: 0, rev: Math.random() < .5 });
+}
+function drawBands() {
+  wx.setTransform(1, 0, 0, 1, 0, 0); wx.clearRect(0, 0, wcv.width, wcv.height);
+  for (const b of bands) {
+    const from = b.r, to = -b.r - b.img.w, q = b.e / b.dur;
+    const x = reduced ? -b.img.w / 2 : b.rev ? to + (from - to) * q : from + (to - from) * q;
+    wx.setTransform(wdpr, 0, 0, wdpr, 0, 0);
+    wx.translate(ww / 2, b.y * wh); wx.rotate(b.a); wx.globalAlpha = b.o;
+    wx.drawImage(b.img.c, x - b.img.pad, -b.img.h / 2 - b.img.pad, b.img.c.width / wdpr, b.img.c.height / wdpr);
+  }
+  wx.globalAlpha = 1;
+}
+// Stepped on the background's own tick (24 fps, bg.js calls window.onBgTick), so the screen is redrawn
+// no more often down here than anywhere else on the page.
+window.onBgTick = function warnTick(now) {
+  if (!warnOn || reduced) return;
+  const dt = Math.min(100, now - (warnLast || now)); warnLast = now;
+  for (let i = bands.length - 1; i >= 0; i--) if ((bands[i].e += dt) >= bands[i].dur) bands.splice(i, 1);
+  drawBands();
+};
+warnSize();
+new ResizeObserver(warnSize).observe(warn);
+// Bands keep coming while you're down here, each a little sooner than the last, down to one every 0.9 s.
+let wait = 3000, warnTimer = null;
+const MAX_ON_SCREEN = 12;
+const spawn = () => {
+  if (bands.length < MAX_ON_SCREEN) addBand();
+  wait = Math.max(900, wait * .9);
+  warnTimer = setTimeout(spawn, wait);
+};
+new IntersectionObserver(([e]) => {
+  // Pause the bands and stop new ones while off-screen.
+  warnOn = e.isIntersecting;
+  if (reduced) { if (warnOn && !bands.length) { for (let i = 0; i < 8; i++) addBand(); drawBands(); } return; }
+  if (warnOn) { warnLast = 0; if (!warnTimer) spawn(); }
+  else if (warnTimer) { clearTimeout(warnTimer); warnTimer = null; }
+}, { threshold: .2 }).observe(warn);
+
+// ---------- Bottom of the page: the page loses it. The rain types out WHAT IS HAPPENING TO ME (bg.js)
+// and the HUD glitches: random coordinates and sizes, a garbled section, a racing clock ----------
+main.insertAdjacentHTML("beforeend", `<div class="abyss" id="abyss" aria-hidden="true"></div>`);
+const GLITCH = "#%@&$!?<>/|=+*";
+const scanHTML = H.scanline.innerHTML;
+function hudPanic() {
+  const r = d => String(Math.random() * 10 ** d | 0).padStart(d, "0");
+  setText(H.xy, `X ${r(4)} Y ${r(4)}`);
+  setText(H.sec, Math.random() < .4 ? "???" : [...hud.section].map(c => Math.random() < .5 ? GLITCH[Math.random() * GLITCH.length | 0] : c).join(""));
+  setText(H.win, `${r(4)} × ${r(3)} @${r(1)}X`);
+  setText(H.clock, `${r(2)}:${r(2)}:${r(2)}`);
+}
+// The HUD glitches on every third background tick (8 times a second), in the same frames as the rain.
+const bandTick = window.onBgTick;
+let hudTicks = 0;
+window.onBgTick = now => {
+  bandTick?.(now);
+  if (hud.panic && !reduced && ++hudTicks % 3 === 0) hudPanic();
+};
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting === !!hud.panic) return;
+  hud.panic = e.isIntersecting;
+  window.RAIN?.panic(hud.panic, document.querySelector(".sidebar")?.offsetWidth || 0);
+  if (hud.panic) {
+    H.scanline.className = "won"; H.scanline.textContent = "WHAT IS HAPPENING TO ME?";
+  } else {
+    if (hud.won) { H.scanline.className = "won"; H.scanline.textContent = "MESSAGE DECODED"; }
+    else { H.scanline.className = ""; H.scanline.innerHTML = scanHTML; H.scan = H.scanline.querySelector("[data-h=scan]"); }
+  }
+  queueHud();
+}, { threshold: .2 }).observe($("abyss"));
 
 // ---------- Image viewer: click a visual to see it full size in colour; click or Esc closes ----------
 const viewer = $("viewer"), viewerImg = viewer.querySelector("img");

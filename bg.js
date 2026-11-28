@@ -4,6 +4,8 @@
 (() => {
   const cv = document.getElementById("bg");
   const KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+  const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ?!";       // for the phrase the rain spells at the bottom of the page
+  const PHRASE = "WHAT IS H A P  P   E    N   I    N     G        T       O             M         E           ?         !";
   const RAMP = " .'`,:;-~=+*#%@";
   const RAIN = 14;                                   // rain cell, css px
   const MOTION_ALPHA = .45;                          // the motion layer's opacity
@@ -11,12 +13,13 @@
   const M = window.MOTION;
 
   // ---------- Rain simulation (CPU, tiny): glyph index + opacity per cell ----------
-  let cols = 0, rows = 0, glyph, alpha, speed, fading, rainData;
+  let cols = 0, rows = 0, glyph, alpha, speed, fading, rainData, pinG, pinA;
   function rainSize() {
     cols = Math.ceil(innerWidth / RAIN); rows = Math.ceil(innerHeight / RAIN);
     const n = cols * rows;
     glyph = new Uint8Array(n); alpha = new Float32Array(n); speed = new Float32Array(n); fading = new Uint8Array(n);
     rainData = new Uint8Array(n * 2);
+    pinG = new Int16Array(n).fill(-1); pinA = new Float32Array(n); lines = [];   // cells the phrase holds
     for (let i = 0; i < n; i++) {
       glyph[i] = Math.random() * KANA.length | 0; alpha[i] = .04 + Math.random() * .22; speed[i] = .02 + Math.random() * .05;
     }
@@ -29,6 +32,64 @@
       else { alpha[i] += speed[i]; if (alpha[i] >= .26) { alpha[i] = .26; if (Math.random() < .3) fading[i] = 1; } }
     }
   }
+
+  // ---------- The rain panics: at the bottom of the page it types out PHRASE, line after line ----------
+  // Each letter takes one rain cell, with the phrase's own spacing (squeezed evenly if the screen is
+  // narrow). A line types in a few cells per rain tick, then holds, letters flickering; more lines come
+  // sooner and sooner, up to 12. Leaving the bottom fades them out. It only changes which glyph and
+  // opacity some rain cells get, so it costs nothing extra to draw.
+  let lines = [], panicOn = false, panicLeft = 0, panicNext = 0, panicWait = 3000;
+  function addLine() {
+    const left = Math.ceil(panicLeft / RAIN) + 1, usable = cols - 1 - left, chars = [...PHRASE];
+    if (usable < 24) return;
+    // Every letter and the first space of each gap keep a full cell, so words stay apart; only the
+    // extra spaces of the long gaps shrink (by f) when the screen is too narrow for all of it.
+    const firsts = chars.filter((c, k) => c !== " " || chars[k - 1] !== " ").length;
+    const f = Math.max(0, Math.min(1, (usable - firsts) / (chars.length - firsts)));
+    const span = Math.round(firsts + (chars.length - firsts) * f);
+    const start = left + (Math.random() * Math.max(1, usable - span) | 0);
+    let pos = start;
+    let row = -1;
+    for (let t = 0; t < 30 && row < 0; t++) {
+      const r = Math.round(rows * (.35 + Math.random() * .58));
+      if (r < rows - 1 && !lines.some(L => Math.abs(L.row - r) < 2)) row = r;
+    }
+    if (row < 0) return;
+    let last = -1;
+    const cells = chars.map((ch, k) => {
+      if (ch === " ") { pos += chars[k - 1] === " " ? f : 1; return null; }
+      const col = Math.min(cols - 1, Math.max(last + 1, Math.round(pos)));
+      last = col; pos += 1;
+      return { i: row * cols + col, g: KANA.length + LATIN.indexOf(ch) };
+    });
+    lines.push({ row, cells, typed: 0, a: 1, dying: false });
+  }
+  function panicTick(now) {
+    if (panicOn && lines.length < 12 && now >= panicNext) {
+      addLine(); panicWait = Math.max(900, panicWait * .85); panicNext = now + panicWait;
+    }
+    for (const L of lines) {
+      if (L.dying) L.a -= .06;
+      const k = L.dying ? L.typed : Math.min(L.cells.length, L.typed + (reduced ? L.cells.length : 3));
+      for (let j = 0; j < k; j++) {
+        const c = L.cells[j];
+        if (!c) continue;
+        if (L.a <= 0) { pinG[c.i] = -1; continue; }
+        pinG[c.i] = c.g;
+        pinA[c.i] = (j >= L.typed || Math.random() > .04 ? .6 : .15) * L.a;   // a few letters flicker
+      }
+      L.typed = k;
+    }
+    lines = lines.filter(L => L.a > 0);
+  }
+  window.RAIN = {
+    // on: the visitor is at the bottom; left: px covered by the sidebar on the left, kept clear.
+    panic(on, left = 0) {
+      panicOn = on; panicLeft = left;
+      if (on) { panicWait = 3000; panicNext = performance.now() + 600; }
+      else lines.forEach(L => L.dying = true);
+    },
+  };
 
   // ---------- Glyph atlases: one row of glyphs, white with alpha, at device resolution ----------
   // Each cell is padded by `pad` px so a glyph's glow can reach past its own cell.
@@ -130,7 +191,7 @@
     const rc = RAIN * dpr, mw = 4.8 * dpr, mh = 8 * dpr;
     const pad = Math.ceil(4 * dpr);                  // room for a 3px text-shadow glow
     // The rain is drawn at standard resolution and stretched, as 2.14 did: crisp on 1x screens, soft on 2x.
-    const ra = atlas(KANA, RAIN, RAIN, `${RAIN}px "Share Tech Mono", monospace`, 0, 1, 0);          // sits on the cell's bottom, as before
+    const ra = atlas(KANA + LATIN, RAIN, RAIN, `${RAIN}px "Share Tech Mono", monospace`, 0, 1, 0);          // sits on the cell's bottom, as before
     const ma = atlas(RAMP, mw, mh, `${8 * dpr}px "Share Tech Mono", monospace`, 3 * dpr, .8, pad);  // like a line of 8px <pre> text with its glow
     gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ra.c);
     gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ma.c);
@@ -173,7 +234,10 @@
   function draw() {
     drawMotion();
     const n = cols * rows;
-    for (let i = 0; i < n; i++) { rainData[i * 2] = glyph[i]; rainData[i * 2 + 1] = alpha[i] * 255; }
+    for (let i = 0; i < n; i++) {
+      const g = pinG[i];
+      rainData[i * 2] = g >= 0 ? g : glyph[i]; rainData[i * 2 + 1] = (g >= 0 ? pinA[i] : alpha[i]) * 255;
+    }
     gl.useProgram(pRain);
     gl.activeTexture(gl.TEXTURE0);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, cols, rows, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, rainData);
@@ -187,7 +251,9 @@
     if (lost || now - last < (reduced ? 1000 : 42)) return;  // the rain ticks at 24 fps, as before
     last = now;
     if (!reduced) rainStep();
+    panicTick(now);
     draw();
+    window.onBgTick?.(now);                          // the page animates on this same tick (one redraw, not two)
   }
   // If the GPU resets, pause and rebuild in place (no page reload, so the visitor keeps their place).
   cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; });
@@ -222,6 +288,7 @@
         else { alpha[i] += speed[i]; if (alpha[i] >= .26) { alpha[i] = .26; if (Math.random() < .3) fading[i] = 1; } }
         cell(i);
       }
+      window.onBgTick?.(now);
     };
     requestAnimationFrame(loop);
   }

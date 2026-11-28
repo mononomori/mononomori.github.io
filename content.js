@@ -6,8 +6,6 @@ window.PORTFOLIO = {
   tagline: "Game Developer & QA Tester",
   blurb:
     "Game developer and Computing Science student at SFU who loves making games and breaking them, finding glitches (sometimes on purpose, sometimes not), and making stuff out of unintended effects. Forever obsessing over the small details. Fluent in C#, catching bugs, circuit bending, and corrupting data.",
-  // Music player in the profile: plays this YouTube Music playlist from the top (must be public or unlisted).
-  playlist: "PLbhNHfwMQBPrP2MRJOwORwxh5upr4d8Pe",
   // Buttons under the profile blurb.
   quick: [
     { label: "GitHub", href: "https://github.com/mononomori" },
