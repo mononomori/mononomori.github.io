@@ -418,6 +418,9 @@
       .scan.lit .readout {
         opacity: 1;
       }
+      .title .w {
+        white-space: nowrap;
+      }
       .w.hit {
         color: #fff3e6;
         text-shadow:
@@ -1455,7 +1458,8 @@
           d: decodables.map((el) => ({
             el: el,
             b: box(el),
-            on: false,
+            sT: null,
+            sB: null,
           })),
           w: wordsAll
             .map((el) => ({
@@ -1514,10 +1518,17 @@
             if (b !== t.vb2) t.vw.style.setProperty("--yb", (t.vb2 = b) + "px");
           }
         }
+        const side = (b, y) => (b.bottom <= y ? -1 : b.top >= y ? 1 : 0);
         for (const d of G.d) {
-          const on = d.b.top < yB && d.b.bottom > yT;
-          if (on && !d.on) scramble(d.el);
-          d.on = on;
+          const sT = side(d.b, yT),
+            sB = side(d.b, yB);
+          const touched =
+            d.sT === null
+              ? sT !== sB || sT === 0
+              : (d.sT !== 0 && sT !== d.sT) || (d.sB !== 0 && sB !== d.sB);
+          if (touched) scramble(d.el);
+          d.sT = sT;
+          d.sB = sB;
         }
         const hits = new Set();
         const yM = (yT + yB) / 2,
