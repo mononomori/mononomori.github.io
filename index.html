@@ -606,12 +606,16 @@
         letter-spacing: 3px;
       }
       .photos {
-        columns: 2;
-        column-gap: 28px;
+        display: flex;
+        gap: 28px;
+        align-items: flex-start;
       }
-      .photos .shot {
-        break-inside: avoid;
-        margin-bottom: 28px;
+      .photos .col {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
       }
       .shot .readout {
         padding: 18px 20px;
@@ -720,9 +724,6 @@
         .card .img {
           width: 100%;
           min-height: 0;
-        }
-        .photos {
-          columns: 1;
         }
         .card .img img {
           display: block;
@@ -1491,6 +1492,36 @@ const queue = () => {
     requestAnimationFrame(update);
   }
 };
+
+const photoBox = document.querySelector(".photos"), photoCards = [ ...photoBox.children ];
+
+let photoCols = 0, photoWidth = 0;
+
+function layoutPhotos() {
+  const n = innerWidth <= 820 ? 1 : 2, w = photoBox.clientWidth;
+  if (n === photoCols && w === photoWidth) return;
+  photoCols = n;
+  photoWidth = w;
+  const cols = Array.from({ length: n }, () => Object.assign(document.createElement("div"), { className: "col" }));
+  photoBox.replaceChildren(...cols);
+  const h = cols.map(() => 0);
+  let lastText = -Infinity;
+  for (const card of photoCards) {
+    const i = h.indexOf(Math.min(...h));
+    card.style.marginTop = "";
+    cols[i].append(card);
+    const textAt = card.querySelector(".readout").offsetTop, top = Math.max(h[i], lastText + 120 - textAt);
+    if (top > h[i]) card.style.marginTop = top - h[i] + "px";
+    lastText = top + textAt;
+    h[i] = top + card.offsetHeight + 28;
+  }
+  G = null;
+  queue();
+}
+
+layoutPhotos();
+
+addEventListener("resize", () => requestAnimationFrame(layoutPhotos));
 
 addEventListener("scroll", queue, {
   passive: true
