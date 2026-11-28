@@ -47,7 +47,7 @@ window.PORTFOLIO = {
     href: "https://cduralde.itch.io/bomba-kart",
     img: "assets/bomba_kart-400.webp",
     color: "#d2738a",
-    desc: "A racing and arena game made for GMTK Game Jam 2026 (theme: count down). On your piggy day out you end up in a dimension where drivers fight to survive, and you have to reach the active safe zone before the timer runs out.",
+    desc: "A racing and arena game made for GMTK Game Jam 2026 (theme: count down). On your day out you end up in a dimension where drivers fight to survive, and you have to reach the active safe zone before the timer runs out.",
     part: "The AI racers, from picking what to go for on the track to jumping over obstacles they can clear, and the Linux build."
   }, {
     title: "SugarHIGH",
