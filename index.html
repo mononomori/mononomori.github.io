@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alexander Cannuli // monomori</title>
-    <link rel="icon" href="assets/alex-avatar-280.webp">
+    <link rel="icon" href="assets/favicon.png">
     <style>
       @font-face {
         font-family: "Share Tech Mono";
@@ -13,16 +13,12 @@
       }
       :root {
         --cream: #e4c9af;
-        --glass: rgba(
-          30,
-          25,
-          24,
-          0.68
-        ); 
+        --glass: rgba(19, 17, 17, 0.62);
         --plate: rgba(19, 17, 17, 0.62);
         --rose: #d2738a;
         --side: 230px;
-        --beam: 70vh; 
+        --beam-t: 10vh;
+        --beam-b: 90vh;
         --lx: 280px;
         --rx: 1360px; 
       }
@@ -177,33 +173,56 @@
       }
       .lk {
         left: 0;
-        top: calc(var(--beam) - 16px);
-        width: 10px;
-        height: 32px;
-        border: 2px solid var(--rose);
-        filter: drop-shadow(0 0 4px var(--rose));
+        top: var(--beam-t);
+        width: 12px;
+        height: calc(var(--beam-b) - var(--beam-t));
+        background: radial-gradient(circle at 5px 50%, transparent 2.6px, var(--rose) 3px 4.8px, transparent 5.2px);
+        filter: drop-shadow(1.5px 0 1px rgba(0, 30, 255, 0.5)) drop-shadow(-1.5px 0 1px rgba(255, 0, 80, 0.3))
+          drop-shadow(0 0 3px rgba(228, 201, 175, 0.6));
         transition:
           transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
           opacity 0.3s;
         will-change: transform;
       }
+      .lk::before,
+      .lk::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        width: 8px;
+        height: calc(50% - 9px);
+        border-left: 2px solid var(--cream);
+      }
+      .lk::before {
+        top: 0;
+        border-top: 2px solid var(--cream);
+        border-top-left-radius: 8px;
+      }
+      .lk::after {
+        bottom: 0;
+        border-bottom: 2px solid var(--cream);
+        border-bottom-left-radius: 8px;
+      }
       .lk.l {
         transform: translateX(var(--lx));
-        border-right: none;
       }
       .lk.r {
-        transform: translateX(var(--rx));
-        border-left: none;
+        transform: translateX(var(--rx)) scaleX(-1);
+        filter: drop-shadow(-1.5px 0 1px rgba(0, 30, 255, 0.5)) drop-shadow(1.5px 0 1px rgba(255, 0, 80, 0.3))
+          drop-shadow(0 0 3px rgba(228, 201, 175, 0.6));
       }
       .conn {
-        top: var(--beam);
+        top: var(--beam-t);
         left: calc(var(--lx) + 14px);
         width: calc(var(--rx) - var(--lx) - 16px);
-        border-top: 1px dashed rgba(228, 201, 175, 0.55);
+        border-top: 2px dashed rgba(228, 201, 175, 0.55);
         transition:
           left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
           width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
           opacity 0.3s;
+      }
+      .conn.b {
+        top: var(--beam-b);
       }
       body.idle .lk {
         opacity: 0.3;
@@ -218,7 +237,7 @@
         color: var(--rose);
         white-space: nowrap;
         writing-mode: vertical-rl;
-        top: var(--beam);
+        top: 50vh;
         transform: translate(calc(var(--rx) + 16px), -50%);
         transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
         will-change: transform;
@@ -315,7 +334,7 @@
       }
       .who {
         background: var(--plate);
-        padding: 14px;
+        padding: 18px 20px;
         display: grid;
         grid-template-columns: 140px 1fr;
         gap: 24px;
@@ -324,8 +343,6 @@
       }
       .who .logo {
         width: 140px;
-        border: 1px solid var(--cream);
-        filter: sepia(1) hue-rotate(310deg) saturate(1.2);
       }
       .who h1 {
         font-size: 40px;
@@ -356,13 +373,10 @@
         text-shadow: 0 0 10px var(--cream);
       }
       .panel {
-        border: 1px solid #e4c9af66;
         background: var(--glass);
         padding: 18px 20px;
         position: relative;
-        transition:
-          border-color 0.5s,
-          box-shadow 0.5s;
+        transition: box-shadow 0.5s;
       }
       .panel + .panel {
         margin-top: 16px;
@@ -382,15 +396,13 @@
         position: relative;
       }
       .scan.lit {
-        border-color: var(--cream);
         box-shadow: 0 0 16px rgba(228, 201, 175, 0.18);
       }
       .scan .readout {
         opacity: 0.55;
         transition: opacity 0.5s;
       }
-      .scan.lit .readout,
-      .scan.done .readout {
+      .scan.lit .readout {
         opacity: 1;
       }
       .w.hit {
@@ -421,7 +433,7 @@
       .img img.color {
         position: absolute;
         inset: 0;
-        clip-path: inset(0 0 calc(100% - var(--yc, 0px)) 0);
+        clip-path: inset(var(--ya, 0px) 0 var(--yb, 100%) 0);
       }
       .img.pixel img {
         width: 96px;
@@ -450,8 +462,7 @@
           opacity 0.5s,
           text-shadow 0.5s;
       }
-      .scan.lit .img .glyph,
-      .scan.done .img .glyph {
+      .scan.lit .img .glyph {
         opacity: 1;
         text-shadow: 0 0 12px var(--cream);
       }
@@ -481,7 +492,6 @@
       }
       .bug .vwrap {
         position: relative;
-        border: 1px solid #e4c9af66;
       }
       .bug video {
         width: 100%;
@@ -492,13 +502,18 @@
         position: absolute;
         left: 0;
         right: 0;
-        bottom: 0;
-        top: var(--yc, 0px);
+        top: 0;
+        height: var(--ya, 0px);
         pointer-events: none;
         -webkit-backdrop-filter: sepia(1) hue-rotate(310deg) saturate(1)
           brightness(0.85);
         backdrop-filter: sepia(1) hue-rotate(310deg) saturate(1)
           brightness(0.85);
+      }
+      .vwrap .tint.b {
+        top: auto;
+        bottom: 0;
+        height: var(--yb, 100%);
       }
       .cards {
         display: grid;
@@ -506,18 +521,17 @@
       }
       .card {
         display: flex;
-        border: 1px solid #e4c9af66;
         background: var(--glass);
         text-decoration: none;
-        transition:
-          border-color 0.5s,
-          box-shadow 0.5s;
+        transition: box-shadow 0.5s;
       }
       .card .img {
         width: 200px;
         min-height: 170px;
         flex-shrink: 0;
-        border-right: 1px solid #e4c9af66;
+      }
+      .card .img img {
+        object-fit: contain;
       }
       .card .info {
         padding: 14px 18px;
@@ -592,22 +606,20 @@
         letter-spacing: 3px;
       }
       .photos {
-        display: grid;
-        gap: 28px;
+        columns: 2;
+        column-gap: 28px;
+      }
+      .photos .shot {
+        break-inside: avoid;
+        margin-bottom: 28px;
       }
       .shot .readout {
-        background: var(--plate);
-        padding: 12px 14px;
+        padding: 18px 20px;
       }
       .shot {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 24px;
-        align-items: start;
-      }
-      .shot .frame {
-        border: 1px solid #e4c9af66;
-        background: #2a211f;
+        grid-template-columns: minmax(0, 1fr);
+        background: var(--plate);
       }
       .shot .frame .img img {
         height: auto;
@@ -708,8 +720,9 @@
         .card .img {
           width: 100%;
           min-height: 0;
-          border-right: none;
-          border-bottom: 1px solid #e4c9af66;
+        }
+        .photos {
+          columns: 1;
         }
         .card .img img {
           display: block;
@@ -744,6 +757,7 @@
       <div class="conn"></div>
       <div class="lk l"></div>
       <div class="lk r"></div>
+      <div class="conn b"></div>
       <div class="sc-label" id="sc-label">SCANNING</div>
     </div>
 
@@ -777,7 +791,7 @@ const $ = id => document.getElementById(id);
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const BEAM = .7;
+const BEAM_T = .1, BEAM_B = .9;
 
 const V = (() => {
   const ua = navigator.userAgent;
@@ -829,14 +843,14 @@ const kindOf = c => c.pixel ? "pixel" : c.logo ? "logo" : c.fit ? "fit" : c.cris
 
 const card = (c, meta, site) => `\n    <div class="card scan" data-name="${esc(c.title.toUpperCase())}">\n      ${imgBox(c.img, c.title, kindOf(c))}\n      <div class="info readout"><h3 class="title">${esc(c.title.toUpperCase())}</h3>\n        <div class="dim body">${meta.filter(Boolean).map(esc).join(" · ")}</div>\n        ${c.desc ? `<p class="body" style="font-size:14px">${esc(c.desc)}</p>` : ""}\n        ${c.part ? `<p class="body" style="font-size:14px"><span class="dim">MY PART ::</span> ${esc(c.part)}</p>` : ""}\n        ${c.aside ? `<p class="aside body">${esc(c.aside)}</p>` : ""}\n        ${c.warn ? `<p class="aside body">${esc(c.warn)}</p>` : ""}\n        <div class="go">${[ site && `<a href="${site}">&gt; OPEN</a>`, c.repo && `<a href="${c.repo}">&gt; GITHUB</a>` ].filter(Boolean).join("")}</div></div>\n    </div>`;
 
-const shot = p => `\n  <div class="shot scan" data-name="${esc(p.file.toUpperCase())}">\n    <div class="frame">${p.video ? `<div class="vwrap"><video src="${p.video}" poster="${p.poster}" controls playsinline preload="none"${size(p.w, p.h)}></video><i class="tint"></i></div>` : imgBox(p.img, p.file, "", p.w, p.h)}</div>\n    <div class="readout"><h3 class="title">${esc(p.file.toUpperCase())}</h3>\n      <dl class="body">${p.details.map(([k, v]) => `<dt>${esc(k.toUpperCase())}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>\n  </div>`;
+const shot = p => `\n  <div class="shot scan" data-name="${esc(p.file.toUpperCase())}">\n    <div class="frame">${p.video ? `<div class="vwrap"><video src="${p.video}" poster="${p.poster}" controls playsinline preload="none"${size(p.w, p.h)}></video><i class="tint"></i><i class="tint b"></i></div>` : imgBox(p.img, p.file, "", p.w, p.h)}</div>\n    <div class="readout"><h3 class="title">${esc(p.file.toUpperCase())}</h3>\n      <dl class="body">${p.details.map(([k, v]) => `<dt>${esc(k.toUpperCase())}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>\n  </div>`;
 
 const sections = [ {
   id: "profile",
   label: "PROFILE",
   desc: "behind the screen...",
   count: null,
-  html: `\n    <div class="who scan" data-name="PROFILE">\n      <img class="logo" src="assets/alex-avatar-280.webp" alt="" width="140" height="140">\n      <div class="readout"><h1 class="title">${esc(P.name.toUpperCase())}</h1>\n        <div class="tag">${esc(P.tagline.toUpperCase())}</div>\n        <p class="body">${esc(P.blurb)}</p>\n        <div class="quick">${P.quick.map(q => `<a href="${q.href}">&gt; ${esc(q.label.toUpperCase())}</a>`).join("")}</div></div>\n    </div>`
+  html: `\n    <div class="who scan" data-name="PROFILE">\n      <img class="logo" src="assets/alex-logo-dark-280.webp" alt="" width="140" height="140">\n      <div class="readout"><h1 class="title">${esc(P.name.toUpperCase())}</h1>\n        <div class="tag">${esc(P.tagline.toUpperCase())}</div>\n        <p class="body">${esc(P.blurb)}</p>\n        <div class="quick">${P.quick.map(q => `<a href="${q.href}">&gt; ${esc(q.label.toUpperCase())}</a>`).join("")}</div></div>\n    </div>`
 }, {
   id: "games",
   label: "GAMES",
@@ -848,7 +862,7 @@ const sections = [ {
   label: "QA",
   desc: "finding the cracks...",
   count: `2 entries`,
-  html: `\n    <div class="panel scan" data-name="BRAMVALE">\n      <div class="readout">\n      <div class="dim">${esc(P.qa.role.toUpperCase())} · ${esc(P.qa.dates)}</div>\n      <h3 class="title" style="letter-spacing:2px;margin:4px 0 8px"><a href="${P.qa.href}">${esc(P.qa.studio.toUpperCase())}</a> / ${esc(P.qa.title.toUpperCase())}</h3>\n      <p class="body">${esc(P.qa.intro).replace("{studio}", `<a href="${P.qa.href}">${esc(P.qa.studio)}</a>`)}</p></div>\n    </div>\n    <div class="panel scan" data-name="BUG REPORT">\n      <div class="bug">\n        <div class="readout"><div class="dim">BUG REPORT</div>\n          <h3 class="title">${esc(B.summary)}</h3>\n          <dl class="body">${B.fields.map(([k, v]) => `<dt>${esc(k.toUpperCase())}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>\n        <div class="vwrap"><video src="${B.video}" poster="${B.poster}" controls muted loop playsinline preload="none"></video><i class="tint"></i></div>\n      </div>\n    </div>`
+  html: `\n    <div class="panel scan" data-name="BRAMVALE">\n      <div class="readout">\n      <div class="dim">${esc(P.qa.role.toUpperCase())} · ${esc(P.qa.dates)}</div>\n      <h3 class="title" style="letter-spacing:2px;margin:4px 0 8px"><a href="${P.qa.href}">${esc(P.qa.studio.toUpperCase())}</a> / ${esc(P.qa.title.toUpperCase())}</h3>\n      <p class="body">${esc(P.qa.intro).replace("{studio}", `<a href="${P.qa.href}">${esc(P.qa.studio)}</a>`)}</p></div>\n    </div>\n    <div class="panel scan" data-name="BUG REPORT">\n      <div class="bug">\n        <div class="readout"><div class="dim">BUG REPORT</div>\n          <h3 class="title">${esc(B.summary)}</h3>\n          <dl class="body">${B.fields.map(([k, v]) => `<dt>${esc(k.toUpperCase())}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>\n        <div class="vwrap"><video src="${B.video}" poster="${B.poster}" controls muted loop playsinline preload="none"></video><i class="tint"></i><i class="tint b"></i></div>\n      </div>\n    </div>`
 }, {
   id: "web",
   label: "WEB",
@@ -1114,7 +1128,7 @@ const rootStyle = document.documentElement.style;
 
 const wordsAll = [ ...document.querySelectorAll(".scan .w") ];
 
-let G = null, queued = false, lastY = 0, glowing = new Set;
+let G = null, queued = false, glowing = new Set;
 
 const box = el => {
   const r = el.getBoundingClientRect();
@@ -1139,9 +1153,10 @@ function measure() {
         vw: vw,
         vb: vw && box(vw),
         lit: false,
-        done: false,
-        yc: -1,
-        vy: -1
+        ya: -1,
+        yb: -1,
+        va: -1,
+        vb2: -1
       };
     }),
     d: decodables.map(el => ({
@@ -1178,53 +1193,46 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 function update() {
   queued = false;
   if (!G) measure();
-  const beam = innerHeight * BEAM, y = scrollY + beam, lo = Math.min(lastY, y), hi = Math.max(lastY, y);
-  lastY = y;
+  const yT = scrollY + innerHeight * BEAM_T, yB = scrollY + innerHeight * BEAM_B;
   const crossing = [];
   for (const t of G.t) {
-    const p = (y - t.b.top) / t.b.h, isC = p > 0 && p < 1, done = p >= 1;
+    const isC = t.b.top < yB && t.b.top + t.b.h > yT;
     if (isC) crossing.push(t);
     if (isC !== t.lit) {
       t.el.classList.toggle("lit", isC);
       t.lit = isC;
     }
-    if (done !== t.done) {
-      t.el.classList.toggle("done", done);
-      t.done = done;
-    }
     if (t.cb) {
-      const v = Math.round(clamp(y - t.cb.top, 0, t.cb.h));
-      if (v !== t.yc) {
-        t.img.style.setProperty("--yc", v + "px");
-        t.yc = v;
-      }
+      const a = Math.round(clamp(yT - t.cb.top, 0, t.cb.h)), b = Math.round(clamp(t.cb.top + t.cb.h - yB, 0, t.cb.h));
+      if (a !== t.ya) t.img.style.setProperty("--ya", (t.ya = a) + "px");
+      if (b !== t.yb) t.img.style.setProperty("--yb", (t.yb = b) + "px");
     }
     if (t.vb) {
-      const v = Math.round(clamp(y - t.vb.top, 0, t.vb.h));
-      if (v !== t.vy) {
-        t.vw.style.setProperty("--yc", v + "px");
-        t.vy = v;
-      }
+      const a = Math.round(clamp(yT - t.vb.top, 0, t.vb.h)), b = Math.round(clamp(t.vb.top + t.vb.h - yB, 0, t.vb.h));
+      if (a !== t.va) t.vw.style.setProperty("--ya", (t.va = a) + "px");
+      if (b !== t.vb2) t.vw.style.setProperty("--yb", (t.vb2 = b) + "px");
     }
   }
   for (const d of G.d) {
-    const on = d.b.top <= y && d.b.bottom >= y;
-    if (lo !== hi && d.b.top <= hi && d.b.bottom >= lo && !d.on) scramble(d.el);
+    const on = d.b.top < yB && d.b.bottom > yT;
+    if (on && !d.on) scramble(d.el);
     d.on = on;
   }
   const hits = new Set;
-  let l = 0, r = G.w.length;
-  while (l < r) {
-    const m = l + r >> 1;
-    if (G.w[m].b.top <= y) l = m + 1; else r = m;
+  for (const y of [ yT, yB ]) {
+    let l = 0, r = G.w.length;
+    while (l < r) {
+      const m = l + r >> 1;
+      if (G.w[m].b.top <= y) l = m + 1; else r = m;
+    }
+    for (let i = l - 1; i >= 0 && G.w[i].b.top > y - 80; i--) if (G.w[i].b.bottom >= y) hits.add(G.w[i].el);
   }
-  for (let i = l - 1; i >= 0 && G.w[i].b.top > y - 80; i--) if (G.w[i].b.bottom >= y) hits.add(G.w[i].el);
   glowing.forEach(w => hits.has(w) || w.classList.remove("hit"));
   hits.forEach(w => glowing.has(w) || w.classList.add("hit"));
   glowing = hits;
   let found = 0;
   for (const h of G.hm) {
-    if (!h.found && h.top <= hi) {
+    if (!h.found && h.top <= yB) {
       h.found = true;
       h.el.classList.add("found");
     }
@@ -1239,7 +1247,7 @@ function update() {
   setVar("--rx", Math.max(...rs.map(b => b.right)) + 6);
   if (document.body.classList.contains("idle") === !!crossing.length) document.body.classList.toggle("idle", !crossing.length);
   const names = crossing.map(t => t.el.dataset.name);
-  const scan = !names.length ? "..." : names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`;
+  const scan = names.length ? `[${names.join(", ")}]` : "...";
   if (scan !== hud.scan) {
     hud.scan = scan;
     setText($("sc-label"), names.length ? `SCANNING ▸ ${scan}` : "SCANNING ...");
