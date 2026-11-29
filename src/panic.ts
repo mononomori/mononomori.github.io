@@ -234,8 +234,7 @@ export function initPanic(main: HTMLElement) {
       hudLast = 0;
       rain.panic(hud.panic, document.querySelector<HTMLElement>(".sidebar")?.offsetWidth || 0);
       if (hud.panic) {
-        H.scanline.className = "hot";
-        H.scanline.textContent = "WHAT IS HAPPENING TO ME?";
+        setText(H.scan, "WHAT IS HAPPENING TO ME?");
         setText(H.sys, "THE WIRED COPLAND OS");
         setText(H.city, "NOWHERE");
       } else {
