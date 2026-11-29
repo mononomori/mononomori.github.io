@@ -95,3 +95,15 @@ export const sectionHTML = (s: Section) =>
 
 export const navHTML = (s: Section) =>
   `<div><a class="nav-link" href="#${s.id}">${s.label}</a><p class="nav-desc">${s.desc}</p></div>`;
+
+export const BOOT_RIGHT_LINES = 8;
+
+export const bootHTML = (sections: Section[]) => {
+  const col = (n: number) => `<div class="col">${`<div class="ln"></div>`.repeat(n)}</div>`;
+  return `<div class="boot" id="boot">${col(3 + sections.filter((s) => s.count).length)}${col(BOOT_RIGHT_LINES)}</div>`;
+};
+
+export const pageHTML = (sections: Section[]) => ({
+  main: bootHTML(sections) + sections.map(sectionHTML).join(""),
+  nav: sections.map(navHTML).join(""),
+});

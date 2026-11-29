@@ -8,7 +8,7 @@ import { startMotion } from "./motion";
 import { initNav } from "./nav";
 import { initPanic } from "./panic";
 import { initScanner } from "./scanner";
-import { buildSections, navHTML, sectionHTML } from "./templates";
+import { buildSections } from "./templates";
 import { V } from "./visitor";
 import { placeHidden, splitWords } from "./words";
 
@@ -18,13 +18,6 @@ const sections = buildSections(portfolio);
 
 const main = $("main"),
   nav = $("nav");
-
-main.insertAdjacentHTML("beforeend", `<div class="boot" id="boot"></div>`);
-
-sections.forEach((s) => {
-  main.insertAdjacentHTML("beforeend", sectionHTML(s));
-  nav.insertAdjacentHTML("beforeend", navHTML(s));
-});
 
 startBoot($("boot"), sections);
 
