@@ -289,16 +289,18 @@
   }
   let last = 0;
   let lost = false;
+  const every = reduced ? 1e3 : 66;
   function loop(now) {
-    requestAnimationFrame(loop);
-    if (lost || now - last < (reduced ? 1e3 : 66)) return;
-    const dt = now - last;
+    if (!lost) {
+      M?.tick?.(now);
+      const stepMul = Math.max(.8, Math.min(2.5, (now - last) / BASE_TICK_MS));
+      if (!reduced) rainStep(stepMul);
+      panicTick(now, stepMul);
+      draw();
+      window.onBgTick?.(now);
+    }
     last = now;
-    const stepMul = Math.max(.8, Math.min(2.5, dt / BASE_TICK_MS));
-    if (!reduced) rainStep(stepMul);
-    panicTick(now, stepMul);
-    draw();
-    window.onBgTick?.(now);
+    setTimeout(() => requestAnimationFrame(loop), Math.max(0, every - 8 - (performance.now() - now)));
   }
   cv.addEventListener("webglcontextlost", e => {
     e.preventDefault();

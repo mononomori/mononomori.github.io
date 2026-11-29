@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alexander Cannuli // mono.mori</title>
     <link rel="icon" href="assets/favicon.png" />
+    <link
+      rel="preload"
+      href="assets/share-tech-mono.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
       @font-face {
         font-family: "Share Tech Mono";
@@ -1552,9 +1559,8 @@
             h.el.classList.add("found");
           }
         }
-        const rs = crossing.length ? crossing.map((t) => t.b) : [G.first];
-        setVar("--lx", Math.min(...rs.map((b) => b.left)) - 22);
-        setVar("--rx", Math.max(...rs.map((b) => b.right)) + 12);
+        setVar("--lx", G.first.left - 22);
+        setVar("--rx", G.first.right + 12);
         if (document.body.classList.contains("idle") === !!crossing.length)
           document.body.classList.toggle("idle", !crossing.length);
         const names = crossing.map((t) => t.el.dataset.name);

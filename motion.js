@@ -16,7 +16,7 @@ window.MOTION = (() => {
   const nativeHls = document.createElement("video").canPlayType("application/vnd.apple.mpegurl");
   const hlsReady = nativeHls ? Promise.resolve() : new Promise((ok, fail) => {
     const s = Object.assign(document.createElement("script"), {
-      src: "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.light.min.js",
+      src: "assets/hls-1.7.4.light.min.js",
       onload: ok,
       onerror: fail
     });
@@ -328,13 +328,7 @@ window.MOTION = (() => {
     }
     out.version++;
   }
-  let last = 0;
-  function loop(now) {
-    requestAnimationFrame(loop);
-    if (now - last < 66) return;
-    last = now;
-    frame(now);
-  }
+  out.tick = now => feeds.length && frame(now);
   let hiddenAt = 0;
   document.addEventListener("visibilitychange", () => {
     const now = performance.now();
@@ -364,7 +358,6 @@ window.MOTION = (() => {
     pool = list;
     size();
     feeds = [ new Feed, new Feed ];
-    requestAnimationFrame(loop);
   }).catch(() => {});
   (window.requestIdleCallback || setTimeout)(start, {
     timeout: 1500
