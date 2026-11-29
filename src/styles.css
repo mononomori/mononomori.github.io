@@ -339,8 +339,9 @@ h2::after {
   align-items: center;
   margin-top: 18px;
 }
-.who .logo {
+.who .mark {
   width: 140px;
+  background: none;
 }
 .who h1 {
   font-size: 40px;

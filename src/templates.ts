@@ -50,7 +50,7 @@ export const buildSections = (P: Portfolio): Section[] => {
       label: "PROFILE",
       desc: "behind the screen...",
       count: null,
-      html: `\n    <div class="who scan" data-name="PROFILE">\n      <img class="logo" src="assets/alex-logo-dark-280.webp" alt="" width="140" height="140">\n      <div class="readout"><h1 class="title">${esc(P.name.toUpperCase())}</h1>\n        <div class="tag">${esc(P.tagline.toUpperCase())}</div>\n        <p class="body">${esc(P.blurb)}</p>\n        <div class="quick">${P.quick.map((q) => `<a href="${q.href}">&gt; ${esc(q.label.toUpperCase())}</a>`).join("")}</div></div>\n    </div>`,
+      html: `\n    <div class="who scan" data-name="PROFILE">\n      <div class="img mark"><img class="base" src="assets/alex-logo-dark-280.webp" alt="" width="140" height="140"><img class="color" src="assets/alex-logo-dark-280.webp" alt="" width="140" height="140"></div>\n      <div class="readout"><h1 class="title">${esc(P.name.toUpperCase())}</h1>\n        <div class="tag">${esc(P.tagline.toUpperCase())}</div>\n        <p class="body">${esc(P.blurb)}</p>\n        <div class="quick">${P.quick.map((q) => `<a href="${q.href}">&gt; ${esc(q.label.toUpperCase())}</a>`).join("")}</div></div>\n    </div>`,
     },
     {
       id: "games",
