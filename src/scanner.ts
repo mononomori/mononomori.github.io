@@ -65,10 +65,11 @@ export function initScanner(opts: {
   const wordsAll = [...document.querySelectorAll<HTMLElement>(".scan .w")];
 
   let G: Geometry | null = null,
+    stale = true,
     queued = false,
     glowing = new Set<HTMLElement>();
 
-  function measure(): Geometry {
+  function measure(prev: Geometry | null): Geometry {
     return {
       t: targets.map((el) => {
         const img = el.querySelector<HTMLElement>(".img"),
@@ -88,7 +89,12 @@ export function initScanner(opts: {
           vb2: -1,
         };
       }),
-      d: decodables.map((el) => ({ el, b: box(el), sT: null, sB: null })),
+      d: decodables.map((el, i) => ({
+        el,
+        b: box(el),
+        sT: prev?.d[i].sT ?? null,
+        sB: prev?.d[i].sB ?? null,
+      })),
       w: wordsAll.map((el) => ({ el, b: box(el) })).sort((a, b) => a.b.top - b.b.top),
       hm: hidden.map((el) => ({
         el,
@@ -114,7 +120,10 @@ export function initScanner(opts: {
 
   function update() {
     queued = false;
-    G ??= measure();
+    if (stale || !G) {
+      G = measure(G);
+      stale = false;
+    }
     const vh = innerHeight;
     setVar("--beam-t", vh * BEAM_T);
     setVar("--beam-b", vh * BEAM_B);
@@ -190,7 +199,7 @@ export function initScanner(opts: {
   };
 
   const invalidate = () => {
-    G = null;
+    stale = true;
     queue();
   };
 
